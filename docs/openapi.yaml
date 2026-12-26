@@ -6,6 +6,8 @@ info:
   contact:
     name: MD SOBHAN ASHRAF
     email: 20120252@setu.ie
+servers:
+  - url: http://localhost:7001
 paths:
   /api/users:
     get:
@@ -231,7 +233,7 @@ components:
       properties:
         id:
           type: integer
-          readOnly: true      # server generates it
+          readOnly: true
           example: 3232
         name:
           type: string
