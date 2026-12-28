@@ -9,5 +9,5 @@ object ServerContainer {
     }
 
     private fun startServerContainer()
-            = ServerConfig().startJavalinService()
+            = ServerConfig(secured = false).startJavalinService()
 }

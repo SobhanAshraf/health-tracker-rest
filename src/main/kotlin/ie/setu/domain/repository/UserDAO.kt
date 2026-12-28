@@ -61,4 +61,21 @@ class UserDAO {
         }
     }
 
+    fun saveWithPassword(name: String, email: String, passwordHash: String): Int {
+        return transaction {
+            Users.insert {
+                it[Users.name] = name
+                it[Users.email] = email
+                it[Users.passwordHash] = passwordHash
+            } get Users.id
+        }
+    }
+
+    fun findPasswordHash(email: String): String? {
+        return transaction {
+            Users.selectAll().where { Users.email eq email }
+                .map { it[Users.passwordHash] }
+                .firstOrNull()
+        }
+    }
 }

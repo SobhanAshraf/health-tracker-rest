@@ -1,40 +1,28 @@
 <template id="app-layout">
-  <div class="app-layout">
-    <div class="container">
-      <nav class="navbar navbar-expand-lg navbar-light">
-        <a class="navbar-brand" href="/">Home</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul class="navbar-nav me-auto">
-            <li class="nav-item active">
-              <a class="nav-link" href="/users">Users</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/activities">Activities</a>
-            </li>
-          </ul>
-        </div>
-      </nav>
-      <div class="content mt-3">
-        <div class="container-fluid">
-          <slot></slot>
-        </div>
+  <div class="container">
+    <nav class="navbar navbar-light bg-light mb-3 px-3">
+      <div class="d-flex gap-3">
+        <a href="/">Dashboard</a>
+        <a href="/goals">Goals</a>
+        <a href="/activities">Activities</a>
+        <a href="/profile">My profile</a>
       </div>
-    </div>
+      <button class="btn btn-sm btn-outline-secondary" @click="logout">Log out</button>
+    </nav>
+    <slot></slot>
   </div>
 </template>
 
 <script>
-app.component("app-layout", {template: "#app-layout"});
+app.component("app-layout", {
+  template: "#app-layout",
+  created() {
+    axios.get("/api/auth/me").catch(() => window.location.href = "/login");
+  },
+  methods: {
+    logout() {
+      axios.post("/api/auth/logout").then(() => window.location.href = "/login");
+    }
+  }
+});
 </script>
-
-<style>
-.navbar {
-  background-color: #e3f2fd;
-}
-</style>
