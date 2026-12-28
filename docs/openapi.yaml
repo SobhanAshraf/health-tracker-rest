@@ -14,73 +14,45 @@ paths:
       tags: [Users]
       summary: List all users
       responses:
-        '200':
-          description: This is a list of the users in the app
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
+        '200': {description: All users, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/User'}}}}}
+        '404': {description: There are no users}
     post:
       tags: [Users]
-      summary: Add a user to the app
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User'
+      summary: Add a user
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
       responses:
-        '200':
-          description: The user has been created
-
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
   /api/users/email/{email}:
+    parameters:
+      - $ref: '#/components/parameters/EmailPath'
     get:
       tags: [Users]
       summary: Get a user by email
-      parameters:
-        - $ref: '#/components/parameters/EmailPath'
       responses:
-        '200':
-          description: The user with this email (empty body if not found)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-
+        '200': {description: The user, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '404': {description: Not found}
   /api/users/{user-id}:
-    parameters:                # shared by every method on this path
+    parameters:
       - $ref: '#/components/parameters/UserIdPath'
     get:
       tags: [Users]
       summary: Get a user by id
       responses:
-        '200':
-          description: This is a specific user in the app (empty body if not found)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
+        '200': {description: The user, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '404': {description: Not found}
     patch:
       tags: [Users]
       summary: Update a user
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User'
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
       responses:
-        '200':
-          description: The request was processed
+        '204': {description: Done}
+        '404': {description: Not found}
     delete:
       tags: [Users]
       summary: Delete a user
       responses:
-        '200':
-          description: The request was processed
-
+        '204': {description: Done}
+        '404': {description: Not found}
   /api/users/{user-id}/activities:
     parameters:
       - $ref: '#/components/parameters/UserIdPath'
@@ -88,51 +60,28 @@ paths:
       tags: [Activities]
       summary: List a user's activities
       responses:
-        '200':
-          description: The user's activities (empty body if none or user not found)
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Activity'
+        '200': {description: The user's activities, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Activity'}}}}}
+        '404': {description: Not found}
     delete:
       tags: [Activities]
       summary: Delete all of a user's activities
       responses:
-        '200':
-          description: The request was processed
-
+        '204': {description: Done}
+        '404': {description: Not found}
   /api/activities:
     get:
       tags: [Activities]
       summary: List all activities
       responses:
-        '200':
-          description: All activities
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Activity'
+        '200': {description: All activities, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Activity'}}}}}
+        '404': {description: There are no activities}
     post:
       tags: [Activities]
       summary: Add an activity
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Activity'
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Activity'}}}}
       responses:
-        '200':
-          description: The request was processed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Activity'
-
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Activity'}}}}
+        '404': {description: The user was not found}
   /api/activities/{activity-id}:
     parameters:
       - $ref: '#/components/parameters/ActivityIdPath'
@@ -140,33 +89,21 @@ paths:
       tags: [Activities]
       summary: Get an activity by id
       responses:
-        '200':
-          description: The activity (empty body if not found)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Activity'
+        '200': {description: The activity, content: {application/json: {schema: {$ref: '#/components/schemas/Activity'}}}}
+        '404': {description: Not found}
     patch:
       tags: [Activities]
       summary: Update an activity (send all fields)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Activity'
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Activity'}}}}
       responses:
-        '204':
-          description: The activity has been updated
-        '200':
-          description: No activity had this id, so nothing changed
+        '204': {description: Done}
+        '404': {description: Not found}
     delete:
       tags: [Activities]
       summary: Delete an activity
       responses:
-        '200':
-          description: The request was processed
-
+        '204': {description: Done}
+        '404': {description: Not found}
 components:
   parameters:
     UserIdPath:
@@ -201,7 +138,7 @@ components:
       properties:
         id:
           type: integer
-          readOnly: true      # server generates it
+          readOnly: true
           example: 3232
         name:
           type: string
