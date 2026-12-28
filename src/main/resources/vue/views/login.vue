@@ -21,7 +21,8 @@ app.component("login-page", {
   methods: {
     submit() {
       const url = this.registering ? "/api/auth/register" : "/api/auth/login";
-      axios.post(url, this.form)
+      const {email, password} = this.form;
+      axios.post(url, this.registering ? this.form : {email, password})
           .then(() => window.location.href = "/")
           .catch(e => this.error = e.response?.data?.error ?? "Something went wrong");
     }
