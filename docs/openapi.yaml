@@ -89,23 +89,19 @@ paths:
       summary: List a user's activities
       responses:
         '200':
-          description: The user's activities (may be empty)
+          description: The user's activities (empty body if none or user not found)
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/Activity'
-        '404':
-          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Activities]
       summary: Delete all of a user's activities
       responses:
-        '204':
-          description: The activities have been deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '200':
+          description: The request was processed
 
   /api/activities:
     get:
@@ -113,7 +109,7 @@ paths:
       summary: List all activities
       responses:
         '200':
-          description: This is a list of all activities
+          description: All activities
           content:
             application/json:
               schema:
@@ -130,12 +126,12 @@ paths:
             schema:
               $ref: '#/components/schemas/Activity'
       responses:
-        '201':
-          description: The activity has been created
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          description: The user in userId was not found
+        '200':
+          description: The request was processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
 
   /api/activities/{activity-id}:
     parameters:
@@ -145,16 +141,14 @@ paths:
       summary: Get an activity by id
       responses:
         '200':
-          description: This is a specific activity
+          description: The activity (empty body if not found)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activity'
-        '404':
-          $ref: '#/components/responses/NotFound'
     patch:
       tags: [Activities]
-      summary: Update some fields of an activity
+      summary: Update an activity (send all fields)
       requestBody:
         required: true
         content:
@@ -164,18 +158,14 @@ paths:
       responses:
         '204':
           description: The activity has been updated
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '200':
+          description: No activity had this id, so nothing changed
     delete:
       tags: [Activities]
       summary: Delete an activity
       responses:
-        '204':
-          description: The activity has been deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '200':
+          description: The request was processed
 
 components:
   parameters:
@@ -204,12 +194,6 @@ components:
         type: string
         format: email
         example: joe@soap.com
-
-  responses:
-    BadRequest:
-      description: The request was invalid
-    NotFound:
-      description: The resource was not found
 
   schemas:
     User:
