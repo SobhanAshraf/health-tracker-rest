@@ -1,6 +1,8 @@
 package ie.setu.config
 
 import ie.setu.domain.db.Activities
+import ie.setu.domain.db.CheckIns
+import ie.setu.domain.db.Goals
 import ie.setu.domain.db.Users
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.exposed.sql.Database
@@ -33,10 +35,6 @@ class DbConfig {
                     user = PGUSER,
                     password = PGPASSWORD
                 )
-                transaction {
-                    SchemaUtils.create(Users)
-                    SchemaUtils.create(Activities)
-                }
             } else {
                 logger.info { "Using remote PostgreSQL instance." }
                 val dbUrl = "jdbc:postgresql://$PGHOST:$PGPORT/$PGDATABASE"
@@ -50,7 +48,8 @@ class DbConfig {
             }
 
             transaction {
-                exec("SELECT 1;")
+                SchemaUtils.create(Users, Activities, Goals, CheckIns)
+                exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(60)")
             }
             logger.info { "DB Connected Successfully to $PGDATABASE at $PGHOST:$PGPORT" }
 

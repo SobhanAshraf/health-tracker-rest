@@ -2,12 +2,17 @@ openapi: 3.0.0
 info:
   version: 1.0.0
   title: Health Tracker API
-  description: This API provides endpoints for handling CRUD operations on the Health Tracker data.
+  description: >
+    Health Tracker data, goals and training load. All endpoints except register and login need a session.
+    401 means not logged in and 403 means the data belongs to someone else.
+    Listing all users or activities and looking up a user by email are forbidden.
   contact:
     name: MD SOBHAN ASHRAF
     email: 20120252@setu.ie
 servers:
   - url: http://localhost:8080
+security:
+  - session: []
 paths:
   /api/users:
     get:
@@ -104,8 +109,104 @@ paths:
       responses:
         '204': {description: Done}
         '404': {description: Not found}
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account and log in
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Registration'}}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '400': {description: Invalid input}
+        '409': {description: Email already registered}
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in (sets the session cookie)
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Credentials'}}}}
+      responses:
+        '200': {description: Logged in, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {description: Invalid email or password}
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out
+      responses:
+        '204': {description: Done}
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: The logged in user
+      responses:
+        '200': {description: The user, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {description: Not logged in}
+  /api/goals:
+    get:
+      tags: [Goals]
+      summary: List your goals
+      responses:
+        '200': {description: Your goals, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Goal'}}}}}
+        '401': {description: Not logged in}
+    post:
+      tags: [Goals]
+      summary: Create a goal
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Goal'}}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Goal'}}}}
+        '400': {description: Invalid input}
+  /api/goals/{goal-id}:
+    parameters:
+      - $ref: '#/components/parameters/GoalIdPath'
+    patch:
+      tags: [Goals]
+      summary: Update a goal (send all fields)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Goal'}}}}
+      responses:
+        '204': {description: Done}
+        '400': {description: Invalid input}
+        '404': {description: Not found or not yours}
+    delete:
+      tags: [Goals]
+      summary: Delete a goal
+      responses:
+        '204': {description: Done}
+        '404': {description: Not found or not yours}
+  /api/goals/{goal-id}/progress:
+    parameters:
+      - $ref: '#/components/parameters/GoalIdPath'
+    get:
+      tags: [Progress]
+      summary: Progress, prediction and chart points
+      responses:
+        '200': {description: Progress, content: {application/json: {schema: {$ref: '#/components/schemas/Progress'}}}}
+        '404': {description: Not found or not yours}
+  /api/training-load:
+    get:
+      tags: [Training load]
+      summary: Weekly load compared with your usual load
+      responses:
+        '200': {description: Training load, content: {application/json: {schema: {$ref: '#/components/schemas/TrainingLoad'}}}}
+  /api/check-ins:
+    post:
+      tags: [Training load]
+      summary: Record soreness from 1 to 5
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CheckIn'}}}}
+      responses:
+        '201': {description: Saved}
+        '400': {description: Invalid input}
 components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
   parameters:
+    GoalIdPath:
+      in: path
+      name: goal-id
+      required: true
+      schema: {type: integer}
     UserIdPath:
       in: path
       name: user-id
@@ -171,3 +272,49 @@ components:
         userId:
           type: integer
           example: 3232
+    Registration:
+      type: object
+      properties:
+        name: {type: string}
+        email: {type: string, format: email}
+        password: {type: string, minLength: 8, maxLength: 72}
+    Credentials:
+      type: object
+      properties:
+        email: {type: string, format: email}
+        password: {type: string}
+    Goal:
+      type: object
+      properties:
+        id: {type: integer, readOnly: true}
+        userId: {type: integer, readOnly: true}
+        title: {type: string}
+        metric: {type: string, enum: [DURATION, CALORIES, SESSIONS]}
+        target: {type: number}
+        startDate: {type: string, format: date}
+        endDate: {type: string, format: date}
+    Progress:
+      type: object
+      properties:
+        current: {type: number}
+        percentage: {type: number}
+        remaining: {type: number}
+        requiredPerDay: {type: number}
+        recentPerDay: {type: number}
+        status: {type: string, enum: [UPCOMING, ON_TRACK, BEHIND, ACHIEVED, MISSED]}
+        predictedDate: {type: string, format: date, nullable: true}
+        points: {type: array, items: {type: object}}
+    CheckIn:
+      type: object
+      properties:
+        soreness: {type: integer, minimum: 1, maximum: 5}
+    TrainingLoad:
+      type: object
+      properties:
+        weeklyMinutes: {type: array, items: {type: number}}
+        baseline: {type: number}
+        ratio: {type: number, nullable: true}
+        limit: {type: number}
+        safeMinutesLeft: {type: number}
+        status: {type: string, enum: [NOT_ENOUGH_DATA, LOW, OK, HIGH]}
+        advice: {type: string}
